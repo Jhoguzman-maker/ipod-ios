@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iPod Classic">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <title>iPod Classic</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #141414;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ipod {
+      width: 100%;
+      height: 100%;
+      max-width: 420px;
+      max-height: 820px;
+      background: -webkit-linear-gradient(top, #f3f4f6, #d4d7dc);
+      background: linear-gradient(180deg, #f3f4f6, #d4d7dc);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.9), 0 14px 36px rgba(0,0,0,0.65);
+    }
+    .bezel {
+      background: #0b0b0c;
+      border-radius: 14px;
+      padding: 6px;
+      height: 47%;
+      display: flex;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
+    }
+    .screen {
+      flex: 1;
+      background: -webkit-linear-gradient(top, #e8eef4, #c8d5e2);
+      background: linear-gradient(180deg, #e8eef4, #c8d5e2);
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #111827;
+    }
+    .status-bar {
+      height: 24px;
+      padding: 0 10px;
+      background: -webkit-linear-gradient(top, #f6f8fa, #c9d4df);
+      background: linear-gradient(180deg, #f6f8fa, #c9d4df);
+      border-bottom: 1px solid #96a6b6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .battery {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #374151;
+      border-radius: 2px;
+      padding: 1px;
+      position: relative;
+      display: flex;
+    }
+    .battery:after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      background: #374151;
+      border-radius: 0 1px 1px 0;
+    }
+    .battery-fill {
+      width: 85%;
+      height: 100%;
+      background: #16a34a;
+    }
+    .content {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .view {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .hidden {
+      display: none;
+    }
+    .menu-header {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: -webkit-linear-gradient(top, #d8e2ec, #b4c5d6);
+      background: linear-gradient(180deg, #d8e2ec, #b4c5d6);
+      border-bottom: 1px solid #8ea2b7;
+    }
+    .menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .menu-item {
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .menu-item.selected {
+      background: -webkit-linear-gradient(top, #3b82f6, #1d4ed8);
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+    }
+    .playing-view {
+      padding: 12px;
+      justify-content: space-between;
+    }
+    .playing-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex: 1;
+    }
+    .art {
+      width: 96px;
+      height: 96px;
+      border-radius: 6px;
+      background: -webkit-linear-gradient(top, #64748b, #334155);
+      background: linear-gradient(180deg, #64748b, #334155);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+    }
+    .meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .artist, .album {
+      font-size: 12px;
+      color: #374151;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-wrap {
+      margin-top: 8px;
+    }
+    .bar {
+      height: 12px;
+      border-radius: 6px;
+      background: #dce3ea;
+      border: 1px solid #8c9ba9;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: -webkit-linear-gradient(top, #60a5fa, #1d4ed8);
+      background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+    }
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #374151;
+      margin-top: 4px;
+    }
+    .wheel-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #c7ccd2;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.08), 0 6px 16px rgba(0,0,0,0.16);
+      touch-action: none;
+    }
+    .w-btn {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      padding: 8px;
+    }
+    .w-menu { top: 14px; }
+    .w-prev { left: 14px; }
+    .w-next { right: 14px; }
+    .w-play { bottom: 14px; }
+    .center-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: -webkit-linear-gradient(top, #eceef1, #c9ced5);
+      background: linear-gradient(180deg, #eceef1, #c9ced5);
+      border: 1px solid #b2b8c0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #374151;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .center-btn:active {
+      background: #b8bec6;
+    }
+    #file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ipod">
+    <div class="bezel">
+      <div class="screen">
+        <div class="status-bar">
+          <span>iPod</span>
+          <span id="status-state">⏸</span>
+          <div class="battery"><div class="battery-fill"></div></div>
+        </div>
+        <div class="content">
+          <div id="view-menu" class="view">
+            <div id="menu-title" class="menu-header">iPod</div>
+            <ul id="menu-list" class="menu-list"></ul>
+          </div>
+          <div id="view-playing" class="view playing-view hidden">
+            <div class="playing-top">
+              <div class="art">♪</div>
+              <div class="meta">
+                <div id="p-title" class="title">Sin reproducir</div>
+                <div id="p-artist" class="artist">Carga canciones</div>
+                <div id="p-album" class="album">iPod Classic</div>
+              </div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar"><div id="p-fill" class="bar-fill"></div></div>
+              <div class="times">
+                <span id="t-curr">0:00</span>
+                <span id="t-rem">-0:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wheel-wrap">
+      <div id="wheel" class="wheel">
+        <div id="btn-menu" class="w-btn w-menu">MENU</div>
+        <div id="btn-prev" class="w-btn w-prev">⏮</div>
+        <div id="btn-next" class="w-btn w-next">⏭</div>
+        <div id="btn-play" class="w-btn w-play">▶⏸</div>
+        <div id="btn-select" class="center-btn">SELECT</div>
+      </div>
+    </div>
+  </div>
+
+  <input id="file-input" type="file" accept="audio/*" multiple>
+
+  <script>
+    var FIXED_SONGS = [];
+    var DB_NAME = 'iPodClassicDB';
+    var STORE_NAME = 'songs';
+    var db = null;
+    var savedSongs = [];
+    var songs = [];
+    var currentIndex = -1;
+    var currentMenu = 'main';
+    var selectedIndex = 0;
+    var historyStack = [];
+    var clickSound = true;
+    var audioCtx = null;
+    var player = new Audio();
+
+    function playTick() {
+      if (!clickSound) return;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1900, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + 0.015);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.015);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.02);
+      } catch (e) {}
+    }
+
+    function openDB(cb) {
+      if (!window.indexedDB) { cb(); return; }
+      var req = window.indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(e) {
+        var d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_NAME)) {
+          d.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = function(e) {
+        db = e.target.result;
+        loadSavedSongs(cb);
+      };
+      req.onerror = function() { cb(); };
+    }
+
+    function loadSavedSongs(cb) {
+      if (!db) { rebuildSongs(); cb(); return; }
+      try {
+        var tx = db.transaction(STORE_NAME, 'readonly');
+        var store = tx.objectStore(STORE_NAME);
+        var req = store.getAll();
+        req.onsuccess = function() {
+          var rows = req.result || [];
+          savedSongs = [];
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            var blob = new Blob([r.buffer], { type: r.mime || 'audio/mpeg' });
+            savedSongs.push({
+              title: r.title,
+              artist: r.artist || 'Guardada',
+              album: r.album || 'iPhone 128GB',
+              url: URL.createObjectURL(blob),
+              persisted: true
+            });
+          }
+          rebuildSongs();
+          cb();
+        };
+        req.onerror = function() { rebuildSongs(); cb(); };
+      } catch (e) { rebuildSongs(); cb(); }
+    }
+
+    function saveSongBuffer(title, mime, buffer) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).add({
+          title: title,
+          artist: 'Guardada',
+          album: 'iPhone 128GB',
+          mime: mime || 'audio/mpeg',
+          buffer: buffer
+        });
+      } catch (e) {}
+    }
+
+    function clearSavedSongs(cb) {
+      savedSongs = [];
+      rebuildSongs();
+      if (!db) { if (cb) cb(); return; }
+      try {
+        var tx = db.transaction(STORE_NAME, 'readwrite');
+        var req = tx.objectStore(STORE_NAME).clear();
+        req.onsuccess = function() { if (cb) cb(); };
+        req.onerror = function() { if (cb) cb(); };
+      } catch (e) { if (cb) cb(); }
+    }
+
+    function rebuildSongs() {
+      songs = FIXED_SONGS.concat(savedSongs);
+    }
+
+    function getMenuData() {
+      if (currentMenu === 'main') {
+        return {
+          title: 'iPod',
+          items: [
+            { label: 'Música', action: 'go:music' },
+            { label: 'Cargar canciones', action: 'upload' },
+            { label: 'Sonido clic: ' + (clickSound ? 'SÍ' : 'NO'), action: 'toggle-click' },
+            { label: 'Ahora suena', action: 'go:playing' }
+          ]
+        };
+      }
+      if (currentMenu === 'music') {
+        return {
+          title: 'Música',
+          items: [
+            { label: 'Todas las canciones (' + songs.length + ')', action: 'go:songs' },
+            { label: 'Cargar canciones', action: 'upload' },
+            { label: 'Borrar guardadas', action: 'clear-saved' },
+            { label: 'Volver', action: 'back' }
+          ]
+        };
+      }
+      var items = [];
+      for (var i = 0; i < songs.length; i++) {
+        items.push({ label: songs[i].title, action: 'play:' + i });
+      }
+      items.push({ label: '← Volver', action: 'back' });
+      return { title: 'Canciones', items: items };
+    }
+
+    function render() {
+      var menuView = document.getElementById('view-menu');
+      var playingView = document.getElementById('view-playing');
+      document.getElementById('status-state').textContent = player.paused ? '⏸' : '▶';
+
+      if (currentMenu === 'playing') {
+        menuView.className = 'view hidden';
+        playingView.className = 'view playing-view';
+        return;
+      }
+
+      menuView.className = 'view';
+      playingView.className = 'view playing-view hidden';
+
+      var data = getMenuData();
+      if (selectedIndex >= data.items.length) selectedIndex = 0;
+      document.getElementById('menu-title').textContent = data.title;
+      var ul = document.getElementById('menu-list');
+      ul.innerHTML = '';
+
+      for (var i = 0; i < data.items.length; i++) {
+        var li = document.createElement('li');
+        li.className = 'menu-item' + (i === selectedIndex ? ' selected' : '');
+        li.innerHTML = '<span>' + data.items[i].label + '</span><span>›</span>';
+        ul.appendChild(li);
+      }
+    }
+
+    function playAt(idx) {
+      if (!songs.length) return;
+      currentIndex = (idx + songs.length) % songs.length;
+      var s = songs[currentIndex];
+      player.src = s.url;
+      player.play().catch(function() {});
+      document.getElementById('p-title').textContent = s.title;
+      document.getElementById('p-artist').textContent = s.artist;
+      document.getElementById('p-album').textContent = s.album;
+      historyStack.push({ menu: currentMenu, index: selectedIndex });
+      currentMenu = 'playing';
+      render();
+    }
+
+    function goBack() {
+      if (historyStack.length > 0) {
+        var prev = historyStack.pop();
+        currentMenu = prev.menu;
+        selectedIndex = prev.index;
+        render();
+      } else if (currentMenu !== 'main') {
+        currentMenu = 'main';
+        selectedIndex = 0;
+        render();
+      }
+    }
+
+    function triggerAction(action) {
+      if (action.indexOf('go:') === 0) {
+        historyStack.push({ menu: currentMenu, index: selectedIndex });
+        currentMenu = action.slice(3);
+        selectedIndex = 0;
+        render();
+      } else if (action === 'back') {
+        goBack();
+      } else if (action === 'upload') {
+        document.getElementById('file-input').click();
+      } else if (action === 'clear-saved') {
+        clearSavedSongs(function() {
+          selectedIndex = 0;
+          render();
+        });
+      } else if (action === 'toggle-click') {
+        clickSound = !clickSound;
+        render();
+      } else if (action.indexOf('play:') === 0) {
+        playAt(parseInt(action.slice(5), 10));
+      }
+    }
+
+    var wheel = document.getElementById('wheel');
+    var lastAngle = null;
+    var accum = 0;
+
+    function angleFromEvent(e) {
+      var t = e.touches ? e.touches[0] : e;
+      var r = wheel.getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      var cy = r.top + r.height / 2;
+      return Math.atan2(t.clientY - cy, t.clientX - cx) * 180 / Math.PI;
+    }
+
+    function onStart(e) {
+      if (e.target && e.target.id && e.target.id.indexOf('btn-') === 0) return;
+      lastAngle = angleFromEvent(e);
+      accum = 0;
+    }
+
+    function onMove(e) {
+      if (lastAngle === null) return;
+      var a = angleFromEvent(e);
+      var delta = a - lastAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      accum += delta;
+      lastAngle = a;
+
+      var items = getMenuData().items;
+      if (!items.length) return;
+      if (Math.abs(accum) >= 32) {
+        selectedIndex = accum > 0
+          ? (selectedIndex + 1) % items.length
+          : (selectedIndex - 1 + items.length) % items.length;
+        accum = 0;
+        playTick();
+        render();
+      }
+    }
+
+    function onEnd() { lastAngle = null; }
+
+    wheel.addEventListener('touchstart', onStart, { passive: true });
+    wheel.addEventListener('touchmove', onMove, { passive: true });
+    wheel.addEventListener('touchend', onEnd);
+    wheel.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+
+    document.getElementById('btn-menu').addEventListener('click', function() { playTick(); goBack(); });
+    document.getElementById('btn-select').addEventListener('click', function() {
+      playTick();
+      if (currentMenu === 'playing') return;
+      var item = getMenuData().items[selectedIndex];
+      if (item) triggerAction(item.action);
+    });
+    document.getElementById('btn-play').addEventListener('click', function() {
+      playTick();
+      if (!player.src && songs.length) { playAt(0); return; }
+      if (player.paused) player.play().catch(function() {});
+      else player.pause();
+      render();
+    });
+    document.getElementById('btn-prev').addEventListener('click', function() { playTick(); playAt(currentIndex - 1); });
+    document.getElementById('btn-next').addEventListener('click', function() { playTick(); playAt(currentIndex + 1); });
+
+    document.getElementById('file-input').addEventListener('change', function(e) {
+      var files = e.target.files || [];
+      for (var i = 0; i < files.length; i++) {
+        (function(file) {
+          var title = file.name.replace(/\.[^/.]+$/, '');
+          var url = URL.createObjectURL(file);
+          var entry = { title: title, artist: 'Guardada', album: 'iPhone 128GB', url: url, persisted: true };
+          savedSongs.push(entry);
+          rebuildSongs();
+          if (file.arrayBuffer) {
+            file.arrayBuffer().then(function(buf) {
+              saveSongBuffer(title, file.type, buf);
+            });
+          }
+        })(files[i]);
+      }
+      currentMenu = 'songs';
+      selectedIndex = 0;
+      render();
+    });
+
+    function fmt(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      var s = Math.floor(sec);
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    player.addEventListener('timeupdate', function() {
+      if (!isFinite(player.duration) || player.duration <= 0) return;
+      var pct = (player.currentTime / player.duration) * 100;
+      document.getElementById('p-fill').style.width = pct + '%';
+      document.getElementById('t-curr').textContent = fmt(player.currentTime);
+      document.getElementById('t-rem').textContent = '-' + fmt(player.duration - player.currentTime);
+    });
+    player.addEventListener('ended', function() { playAt(currentIndex + 1); });
+    player.addEventListener('play', render);
+    player.addEventListener('pause', render);
+
+    openDB(render);
+  </script>
+</body>
+</html>
